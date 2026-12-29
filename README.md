@@ -1,34 +1,51 @@
-# BluModify
-
 <p align="center">
-<img src="https://github.com/Foxpace/BluModify/blob/master/blumodify_icon.png" width="250">
-</p>
-<p align="center">
-<img src="https://github.com/Foxpace/BluModify/blob/master/blumodify_app.jpg" width="250">
+  <img src="blumodify_icon.png" width="132" alt="BluModify icon">
 </p>
 
-BluModify is a simple Android app that will warn you about redundant Bluetooth activity. If you leave your Bluetooth on, the app will warn you about this situation and you can turn it off. 
-Unfortunately, the programmatic way of turning off Bluetooth was removed with higher versions of Android, so the app aligns with this decision. 
+<h1 align="center">BluModify</h1>
 
-# Motivation and main purpose
+<p align="center">
+  Get a reminder when you leave Bluetooth on after disconnecting a device.
+</p>
 
-Active Bluetooth presents a couple of problems of which character, not many people are aware:
-* Some shops are tracking customers by looking for active Bluetooth devices - anyone can do it in the public
-* A more serious issue is that attackers can make phishing attacks, steal private data or eavesdrop on your conversations
-* Bluetooth is a battery eater - even though with advances in Bluetooth technology, it still consumes a significant portion of the battery
+<p align="center">
+  <img alt="Android API 27+" src="https://img.shields.io/badge/Android-API%2027%2B-26885E?logo=android&amp;logoColor=white">
+  <img alt="UI Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&amp;logoColor=white">
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-228363"></a>
+</p>
 
-**Only by turning off the Bluetooth, you can solve all of the issues above.**
+## The idea
 
-# Technical perspective
+You put your headphones away, but Bluetooth stays on. BluModify checks in the background and sends a reminder when you may no longer need it. Tap the notification to open Android’s Bluetooth settings and decide whether to switch it off.
 
-## Some highlights of implementation
-* UI is done purely with Jetpack Compose
-* MVI architecture
-* Dependency injection via Hilt - UI is fully decoupled from ViewModels and repositories
-* WorkManager implementation
-* Logging and error handling for all the cases - transparent logs in the settings of the app 
-* All the repositories and ViewModels are covered by tests (if it is possible)
-* Walk UI tests for all of the screens with basic user use cases
+<p align="center">
+  <img src="blumodify_app.jpg" width="270" alt="BluModify app screen">
+</p>
 
-## Known issues
-If you run the app on a phone that has tampered with battery savings, the app will stop working after a certain amount of time because the scheduled worker is removed from the WorkManager. Check this site for more information: https://dontkillmyapp.com/
+## Try it
+
+Use a phone with Bluetooth Low Energy and Android API 27 or later. Build with JDK 17 and Android SDK Platform 37.
+
+```sh
+./gradlew :app:installDebug
+```
+
+Open the app and complete onboarding. Allow the requested Bluetooth and notification permissions so the app can check device state and display reminders.
+
+## How it works
+
+- Jetpack Compose renders the screens from ViewModel state. Hilt provides dependencies.
+- WorkManager schedules the checks. [BtWorker](app/src/main/java/com/tomasrepcik/blumodify/bluetooth/worker/BtWorker.kt) supplies the notification text and the link to Bluetooth settings.
+- Check the logs in Settings if reminders stop. Some phones restrict background work. [Don’t kill my app!](https://dontkillmyapp.com/) lists device-specific settings.
+
+## Tests
+
+Run the [unit tests](app/src/test) and [device tests](app/src/androidTest) with a connected phone or emulator.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest
+```
+
+## License
+
+The [MIT license](LICENSE) covers the original app code. Bundled fonts retain their own terms.
